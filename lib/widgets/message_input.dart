@@ -1,9 +1,12 @@
-import 'package:chat_app/utils/date_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
+
 import '../../../models/chat_message.dart';
 import '../../../services/chat_service.dart';
+import '../../../utils/date_formatter.dart';
 import '../../../constants.dart';
+import '../../../vm/message_input_vm.dart';
 
 class MessageInput extends StatefulWidget {
   final String chatId;
@@ -17,14 +20,15 @@ class MessageInput extends StatefulWidget {
 class _MessageInputState extends State<MessageInput> {
   final TextEditingController controller = TextEditingController();
 
-  void sendMessage() {
-    if (controller.text.trim().isEmpty) return;
+  void sendTextMessage() {
+    final text = controller.text.trim();
+    if (text.isEmpty) return;
 
     final message = ChatMessage(
-      text: controller.text.trim(),
       senderId: FirebaseAuth.instance.currentUser!.uid,
       time: ChatDateFormatter.format(DateTime.now()),
-         
+      type: MessageType.text,
+      text: text,
     );
 
     ChatService.sendMessage(message, widget.chatId);
@@ -33,6 +37,9 @@ class _MessageInputState extends State<MessageInput> {
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.watch<MessageInputVM>();
+    final hasText = controller.text.trim().isNotEmpty;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       child: Row(
@@ -51,6 +58,7 @@ class _MessageInputState extends State<MessageInput> {
                   Expanded(
                     child: TextField(
                       controller: controller,
+                      onChanged: (_) => setState(() {}),
                       decoration: const InputDecoration(
                         hintText: "Message",
                         border: InputBorder.none,
@@ -65,21 +73,43 @@ class _MessageInputState extends State<MessageInput> {
             ),
           ),
           const SizedBox(width: 8),
-          controller.text.trim().isEmpty
-              ? IconButton.filled(onPressed: () {
-                
-                
-              },icon: const Icon(Icons.mic, color: Colors.grey))
-              :
-          IconButton.filled(
-            padding: const EdgeInsets.all(10),
-            style: ButtonStyle(
-              backgroundColor:
-                  WidgetStateProperty.all(AppColors.appBarBackground),
+
+          /// SEND TEXT
+          if (hasText)
+            IconButton.filled(
+              padding: const EdgeInsets.all(10),
+              style: ButtonStyle(
+                backgroundColor: WidgetStateProperty.all(
+                  AppColors.appBarBackground,
+                ),
+              ),
+              icon: const Icon(Icons.send, color: Colors.white),
+              onPressed: sendTextMessage,
+            )
+
+          /// VOICE RECORD
+          else
+            IconButton.filled(
+              padding: const EdgeInsets.all(10),
+              style: ButtonStyle(
+                backgroundColor: WidgetStateProperty.all(
+                  vm.isRecording
+                      ? Colors.red
+                      : AppColors.appBarBackground,
+                ),
+              ),
+              icon: Icon(
+                vm.isRecording ? Icons.stop : Icons.mic,
+                color: Colors.white,
+              ),
+              onPressed: () async {
+                if (!vm.isRecording) {
+                  await vm.startRecording();
+                } else {
+                  await vm.stopRecording(widget.chatId);
+                }
+              },
             ),
-            icon: const Icon(Icons.send, color: Colors.white),
-            onPressed: sendMessage,
-          ),
         ],
       ),
     );

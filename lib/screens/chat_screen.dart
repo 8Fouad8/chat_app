@@ -1,9 +1,11 @@
 import 'package:chat_app/constants.dart';
 import 'package:chat_app/models/chat_screen_args.dart';
+import 'package:chat_app/vm/message_input_vm.dart';
 import 'package:chat_app/widgets/chat_appbar.dart';
 import 'package:chat_app/widgets/messages_list.dart';
-import 'package:chat_app/widgets/sender_field.dart';
+import 'package:chat_app/widgets/message_input.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class ChatScreen extends StatelessWidget {
   const ChatScreen({super.key});
@@ -22,8 +24,11 @@ class ChatScreen extends StatelessWidget {
       ),
       body: Column(
         children: [
-          Expanded(child: MessagesList(chatId: args.chatId)),
-          MessageInput(chatId: args.chatId),
+          Expanded(child: MessagesList(chatId: args.chatId, sender: args.user,)),
+ChangeNotifierProvider(
+  create: (_) => MessageInputVM(),
+  child: MessageInput(chatId: args.chatId),
+)
         ],
       ),
     );

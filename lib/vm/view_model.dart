@@ -35,4 +35,5 @@ class ViewModel {
       'profilePictureUrl': base64Image,
     });
   }
+
 }

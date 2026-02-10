@@ -12,7 +12,7 @@ class HomeScreen extends StatefulWidget {
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
-
+ final usersAvailable = vm.users.value.length;
 class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
@@ -32,7 +32,9 @@ class _HomeScreenState extends State<HomeScreen> {
           borderRadius: BorderRadiusGeometry.circular(16),
         ),
         actions: [
-          IconButton(onPressed: () {}, icon: Icon(Icons.search)),
+          IconButton(onPressed: () {
+            
+          }, icon: Icon(Icons.search)),
           IconButton(onPressed: () {}, icon: Icon(Icons.more_vert)),
         ],
         title: Column(
@@ -41,7 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
             Text("Whatsapp"),
             const SizedBox(height: 10),
             Text(
-              "3 users available",
+              "$usersAvailable users available",
               style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
             ),
           ],
@@ -68,21 +70,18 @@ class _HomeScreenState extends State<HomeScreen> {
                     await ChatService.createNewChat(chatId);
                   }
 
-              Navigator.pushNamed(
-  context,
-  ChatScreen.id,
-  arguments: ChatScreenArgs(
-    chatId: chatId,
-    user: user,
-  ),
-);
-
+                  Navigator.pushNamed(
+                    context,
+                    ChatScreen.id,
+                    arguments: ChatScreenArgs(chatId: chatId, user: user),
+                  );
                 },
 
                 child: UserCard(user: vm.users.value[index]),
               );
             },
           );
+          
         },
       ),
     );
